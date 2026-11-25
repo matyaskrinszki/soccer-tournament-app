@@ -32,7 +32,8 @@ export async function GET(request, context) {
 
 /**
  * Record (or correct) the final score and the goal scorers of a match. Goals not
- * given to a scorer are credited to the team's captain.
+ * given to a scorer get no row in `goals`; the match page shows them as
+ * "Ismeretlen góllövő".
  * PUT { homeScore, awayScore, scorers: [{ teamId, playerId, goals }] } -> { match }
  */
 export async function PUT(request, context) {

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
 import { getDatabase } from "../../../../lib/database";
+import { checkCredentials } from "../../../../lib/login";
 import { jsonError, serverError } from "../../../../lib/api";
 import { validateAuth } from "../../../../lib/validation";
 import { signToken } from "../../../../lib/auth";
@@ -20,14 +20,11 @@ export async function POST(request) {
             return jsonError(400, passwordError);
         }
 
-        const row = getDatabase()
-            .prepare("SELECT id, password, role FROM players WHERE email = ?")
-            .get(email);
-
-        // Check password
-        if (!row || !(await bcrypt.compare(password, row.password))) {
-            return jsonError(401, "Hibás email cím vagy jelszó");
+        const result = await checkCredentials(getDatabase(), email, password);
+        if (!result.ok) {
+            return jsonError(result.status, result.error);
         }
+        const row = result.player;
 
         const token = signToken({
             playerId: row.id,
