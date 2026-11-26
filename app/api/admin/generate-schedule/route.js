@@ -145,6 +145,9 @@ export async function POST(request) {
              WHERE st.season_id = ? AND t.league_id = ?
              ORDER BY t.id`,
         );
+        const leagueNameById = db
+            .prepare("SELECT name FROM leagues WHERE id = ?")
+            .pluck();
         const archiveRuns = db.prepare(
             `UPDATE schedule_runs SET status = 'archived'
              WHERE season_id = ? AND league_id = ?`,
@@ -262,6 +265,7 @@ export async function POST(request) {
                     throw {
                         type: "generation-failure",
                         leagueId,
+                        leagueName: leagueNameById.get(leagueId),
                         matchCount: result.matchCount,
                         reason: result.reason,
                         weekCount: result.weekCount,
@@ -353,15 +357,15 @@ export async function POST(request) {
             );
         } catch (innerErr) {
             if (innerErr?.type === "generation-failure") {
-                let errorMessage = `A(z) ${innerErr.leagueId} ligához nem sikerült sorsolást készíteni.`;
+                let errorMessage = `A(z) ${innerErr.leagueName} ligához nem sikerült sorsolást készíteni.`;
                 if (innerErr.reason === "not-enough-time-slots") {
-                    errorMessage = `A(z) ${innerErr.leagueId} ligához nem sikerült sorsolást készíteni: ${innerErr.matchCount} mérkőzéshez nincs elég időpont.`;
+                    errorMessage = `A(z) ${innerErr.leagueName} ligához nem sikerült sorsolást készíteni: ${innerErr.matchCount} mérkőzéshez nincs elég időpont.`;
                 } else if (innerErr.reason === "not-enough-weeks") {
-                    errorMessage = `A(z) ${innerErr.leagueId} ligához nem sikerült sorsolást készíteni: heti ${MAX_MATCHES_PER_TEAM_PER_WEEK} mérkőzés mellett legalább ${innerErr.requiredWeeks} hét kell, a szezonban csak ${innerErr.weekCount} hét van.`;
+                    errorMessage = `A(z) ${innerErr.leagueName} ligához nem sikerült sorsolást készíteni: heti ${MAX_MATCHES_PER_TEAM_PER_WEEK} mérkőzés mellett legalább ${innerErr.requiredWeeks} hét kell, a szezonban csak ${innerErr.weekCount} hét van.`;
                 } else if (innerErr.reason === "no-valid-assignment-found") {
-                    errorMessage = `A(z) ${innerErr.leagueId} ligához nem sikerült sorsolást készíteni: Nem található érvényes sorsolás.`;
+                    errorMessage = `A(z) ${innerErr.leagueName} ligához nem sikerült sorsolást készíteni: Nem található érvényes sorsolás.`;
                 } else if (innerErr.reason === "search-limit-reached") {
-                    errorMessage = `A(z) ${innerErr.leagueId} ligához nem sikerült sorsolást készíteni: a keresés elérte a lépéskorlátot. Adj hozzá több időpontot vagy pályát.`;
+                    errorMessage = `A(z) ${innerErr.leagueName} ligához nem sikerült sorsolást készíteni: a keresés elérte a lépéskorlátot. Adj hozzá több időpontot vagy pályát.`;
                 }
                 return NextResponse.json(
                     {

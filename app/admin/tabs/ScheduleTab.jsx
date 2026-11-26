@@ -17,7 +17,7 @@ export default function ScheduleTab({ season, onSeasonUpdated, notify }) {
 
     const loadSchedules = useCallback(async () => {
         const data = await adminFetch(`/api/admin/generate-schedule?seasonId=${season.id}`, {
-            errorMessage: 'Hiba az ütemezések lekérdezésekor',
+            errorMessage: 'Hiba a sorsolások lekérdezésekor',
         });
         setSchedules(data.schedules || []);
     }, [season.id]);
@@ -46,7 +46,7 @@ export default function ScheduleTab({ season, onSeasonUpdated, notify }) {
             const data = await adminFetch('/api/admin/generate-schedule', {
                 method: 'POST',
                 body: { seasonId: season.id },
-                errorMessage: 'Hiba az ütemezés generálása során',
+                errorMessage: 'Hiba a sorsolás készítése során',
             });
 
             onSeasonUpdated(season.id, { status: data.seasonStatus });
@@ -114,7 +114,7 @@ export default function ScheduleTab({ season, onSeasonUpdated, notify }) {
                     ) : (
                         <>
                             <p>
-                                A publikálás a jelenlegi ütemezést valódi mérkőzésekké alakítja,
+                                A publikálás a jelenlegi sorsolást valódi mérkőzésekké alakítja,
                                 és a szezon aktív lesz. Utána a sorsolás nem generálható újra.
                             </p>
                             <button
