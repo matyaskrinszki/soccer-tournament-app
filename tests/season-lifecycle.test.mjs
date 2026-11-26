@@ -19,7 +19,11 @@ import {
     registerTeam,
     unregisterTeam,
 } from "../lib/season-registration.js";
-import { closeRegistration, completeSeason } from "../lib/season-status.js";
+import {
+    closeRegistration,
+    completeSeason,
+    listSchedulableLeagues,
+} from "../lib/season-status.js";
 import { publishSeasonSchedule } from "../lib/publish-schedule.js";
 
 function createDatabase() {
@@ -225,6 +229,67 @@ describe("closeRegistration", () => {
         addSeason(db, 2, "team-preferences");
         assert.equal(closeRegistration(db, 2).status, 400);
         assert.equal(closeRegistration(db, 99).status, 404);
+    });
+});
+
+describe("listSchedulableLeagues", () => {
+    let db;
+    beforeEach(() => {
+        db = createDatabase();
+        addSeason(db, 1, "team-preferences");
+        db.exec(`
+            INSERT INTO leagues (id, name, country) VALUES ('c-league', 'C League', 'HU');
+            INSERT INTO teams (id, name, league_id) VALUES
+                (4, 'Delta', 'b-league'),
+                (5, 'Echo', 'c-league');
+        `);
+    });
+
+    it("returns every league with registered teams, in league id order", () => {
+        for (const teamId of [4, 1, 3, 2]) register(db, 1, teamId);
+
+        assert.deepEqual(listSchedulableLeagues(db, 1), {
+            ok: true,
+            leagueIds: ["a-league", "b-league"],
+        });
+    });
+
+    it("refuses a league with a single registered team with a 422 naming it", () => {
+        register(db, 1, 1);
+        register(db, 1, 2);
+        register(db, 1, 3);
+
+        const result = listSchedulableLeagues(db, 1);
+
+        assert.equal(result.ok, false);
+        assert.equal(result.status, 422);
+        assert.equal(
+            result.error,
+            "A(z) B League ligában csak egy csapat nevezett, ehhez nem készíthető sorsolás.",
+        );
+        assert.deepEqual(result.leagues, [{ id: "b-league", name: "B League" }]);
+    });
+
+    it("names every single-team league", () => {
+        register(db, 1, 3);
+        register(db, 1, 5);
+
+        const result = listSchedulableLeagues(db, 1);
+
+        assert.equal(result.status, 422);
+        assert.equal(
+            result.error,
+            "A(z) B League, C League ligákban csak egy csapat nevezett, ezekhez nem készíthető sorsolás.",
+        );
+        assert.deepEqual(result.leagues.map((league) => league.id), ["b-league", "c-league"]);
+    });
+
+    it("returns no leagues for a season without registrations", () => {
+        addSeason(db, 2, "team-preferences");
+        register(db, 1, 1);
+        register(db, 1, 2);
+
+        assert.deepEqual(listSchedulableLeagues(db, 2), { ok: true, leagueIds: [] });
     });
 });
 

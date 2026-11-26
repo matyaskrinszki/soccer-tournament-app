@@ -10,7 +10,10 @@ import {
     buildRecurringKey,
 } from "../../../../lib/preference-rules";
 import { PUBLISHED_STATUSES } from "../../../../lib/publish-schedule";
-import { GENERATABLE_STATUSES } from "../../../../lib/season-status";
+import {
+    GENERATABLE_STATUSES,
+    listSchedulableLeagues,
+} from "../../../../lib/season-status";
 
 // A team plays at most this many matches in one calendar week (Monday-Sunday)
 const MAX_MATCHES_PER_TEAM_PER_WEEK = 1;
@@ -55,7 +58,7 @@ export async function POST(request) {
         if (!GENERATABLE_STATUSES.includes(season.status)) {
             return jsonError(
                 400,
-                "Ütemezés csak a nevezés lezárása után (preferencia szakaszban) generálható",
+                "Sorsolás csak a nevezés lezárása után (preferencia szakaszban) készíthető",
             );
         }
 
@@ -75,23 +78,21 @@ export async function POST(request) {
             );
         }
 
-        // Only teams registered for the season are scheduled
-        const leagueRows = db
-            .prepare(
-                `SELECT t.league_id as leagueId, COUNT(*) as teamCount
-                 FROM season_teams st
-                 JOIN teams t ON t.id = st.team_id
-                 WHERE st.season_id = ?
-                 GROUP BY t.league_id
-                 HAVING COUNT(*) >= 2
-                 ORDER BY t.league_id`,
-            )
-            .all(seasonId);
+        // Only teams registered for the season are scheduled; a league with a
+        // single registered team is refused (422) instead of being skipped
+        const schedulable = listSchedulableLeagues(db, seasonId);
+        if (!schedulable.ok) {
+            return NextResponse.json(
+                { error: schedulable.error, leagues: schedulable.leagues },
+                { status: schedulable.status },
+            );
+        }
+        const leagueIds = schedulable.leagueIds;
 
-        if (leagueRows.length === 0) {
+        if (leagueIds.length === 0) {
             return NextResponse.json(
                 {
-                    error: "Nincs legalább két nevezett csapatot tartalmazó liga az ütemezéshez",
+                    error: "Nincs legalább két nevezett csapatot tartalmazó liga a sorsoláshoz",
                 },
                 { status: 400 },
             );
@@ -165,8 +166,7 @@ export async function POST(request) {
             const generationResults = [];
             let currentFreeSlots = timeSlots;
 
-            for (const leagueRow of leagueRows) {
-                const leagueId = leagueRow.leagueId;
+            for (const leagueId of leagueIds) {
                 const teams = teamsInLeague.all(seasonId, leagueId);
 
                 const teamIds = teams.map((team) => team.id);
@@ -353,15 +353,15 @@ export async function POST(request) {
             );
         } catch (innerErr) {
             if (innerErr?.type === "generation-failure") {
-                let errorMessage = `A(z) ${innerErr.leagueId} ligához nem sikerült ütemezést generálni.`;
+                let errorMessage = `A(z) ${innerErr.leagueId} ligához nem sikerült sorsolást készíteni.`;
                 if (innerErr.reason === "not-enough-time-slots") {
-                    errorMessage = `A(z) ${innerErr.leagueId} ligához nem sikerült ütemezést generálni: ${innerErr.matchCount} mérkőzéshez nincs elég időpont.`;
+                    errorMessage = `A(z) ${innerErr.leagueId} ligához nem sikerült sorsolást készíteni: ${innerErr.matchCount} mérkőzéshez nincs elég időpont.`;
                 } else if (innerErr.reason === "not-enough-weeks") {
-                    errorMessage = `A(z) ${innerErr.leagueId} ligához nem sikerült ütemezést generálni: heti ${MAX_MATCHES_PER_TEAM_PER_WEEK} mérkőzés mellett legalább ${innerErr.requiredWeeks} hét kell, a szezonban csak ${innerErr.weekCount} hét van.`;
+                    errorMessage = `A(z) ${innerErr.leagueId} ligához nem sikerült sorsolást készíteni: heti ${MAX_MATCHES_PER_TEAM_PER_WEEK} mérkőzés mellett legalább ${innerErr.requiredWeeks} hét kell, a szezonban csak ${innerErr.weekCount} hét van.`;
                 } else if (innerErr.reason === "no-valid-assignment-found") {
-                    errorMessage = `A(z) ${innerErr.leagueId} ligához nem sikerült ütemezést generálni: Nem található érvényes ütemezés.`;
+                    errorMessage = `A(z) ${innerErr.leagueId} ligához nem sikerült sorsolást készíteni: Nem található érvényes sorsolás.`;
                 } else if (innerErr.reason === "search-limit-reached") {
-                    errorMessage = `A(z) ${innerErr.leagueId} ligához nem sikerült ütemezést generálni: a keresés elérte a lépéskorlátot. Adj hozzá több időpontot vagy pályát.`;
+                    errorMessage = `A(z) ${innerErr.leagueId} ligához nem sikerült sorsolást készíteni: a keresés elérte a lépéskorlátot. Adj hozzá több időpontot vagy pályát.`;
                 }
                 return NextResponse.json(
                     {
@@ -374,7 +374,7 @@ export async function POST(request) {
             if (innerErr?.type === "validation") {
                 return NextResponse.json(
                     {
-                        error: "Ütemezési konfliktusok",
+                        error: "Sorsolási konfliktusok",
                         leagueId: innerErr.leagueId,
                         conflicts: innerErr.conflicts,
                     },
@@ -397,13 +397,13 @@ export async function POST(request) {
 
             console.error(innerErr);
             return NextResponse.json(
-                { error: "Hiba az ütemezés mentésekor" },
+                { error: "Hiba a sorsolás mentésekor" },
                 { status: 500 },
             );
         }
     } catch (err) {
         console.error(err);
-        return jsonError(500, "Hiba az ütemezés generálása során");
+        return jsonError(500, "Hiba a sorsolás készítése során");
     }
 }
 
@@ -447,6 +447,6 @@ export async function GET(request) {
         return NextResponse.json({ schedules });
     } catch (err) {
         console.error(err);
-        return jsonError(500, "Hiba az ütemezések lekérdezésekor");
+        return jsonError(500, "Hiba a sorsolások lekérdezésekor");
     }
 }

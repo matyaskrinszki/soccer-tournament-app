@@ -101,7 +101,6 @@ export default function StandingsPage() {
                                                 setShowLeagueDropdown(false);
                                             }}
                                         >
-                                            <p className="league-option-country">{league.country}</p>
                                             <p className="league-option-name">{league.name}</p>
                                         </div>
                                     ))}
@@ -118,7 +117,6 @@ export default function StandingsPage() {
                             return (
                                 <>
                                     <div className="league-header">
-                                        <p className="eyebrow">{league.country}</p>
                                         <h2>{league.name}</h2>
                                         <p className="team-count-text">{league.teams.length} csapat</p>
                                     </div>

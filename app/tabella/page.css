@@ -126,15 +126,6 @@
   background-color: #F5EFE7;
 }
 
-.league-option-country {
-  margin: 0;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #3E5879;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
 .league-option-name {
   margin: 0.25rem 0 0 0;
   font-size: 1rem;
