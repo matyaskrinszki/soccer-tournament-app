@@ -39,6 +39,20 @@
     color: #3E5879;
 }
 
+.eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    font-size: 0.8rem;
+    opacity: 0.9;
+    margin: 0 0 0.35rem 0;
+}
+
+.subhead {
+    margin: 0;
+    color: #3E5879;
+}
+
 .player-card {
     background: #ffffff;
     border: 1px solid #D8C4B6;

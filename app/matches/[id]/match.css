@@ -39,6 +39,15 @@
     color: #3E5879;
 }
 
+.eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    font-size: 0.8rem;
+    opacity: 0.9;
+    margin: 0 0 0.35rem 0;
+}
+
 .match-card {
     background: #ffffff;
     border: 1px solid #D8C4B6;
@@ -86,7 +95,7 @@
     text-transform: uppercase;
 }
 
-.score {
+:where(.match-card) .score {
     margin: 0.2rem 0;
     font-size: 2rem;
     font-weight: 800;

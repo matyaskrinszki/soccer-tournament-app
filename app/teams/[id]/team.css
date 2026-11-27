@@ -39,6 +39,11 @@
     color: #3E5879;
 }
 
+.subhead {
+    margin: 0;
+    color: #3E5879;
+}
+
 .team-card {
     background: #ffffff;
     border: 1px solid #D8C4B6;
@@ -152,7 +157,7 @@
     gap: 1rem;
 }
 
-.stat-box {
+:where(.team-card) .stat-box {
     border: 1px solid #D8C4B6;
     border-radius: 10px;
     padding: 1rem;
@@ -229,7 +234,7 @@
     margin-top: 1rem;
 }
 
-.match-row {
+:where(.team-card) .match-row {
     display: grid;
     grid-template-columns: 1fr 2fr 1fr;
     gap: 0.75rem;
@@ -244,7 +249,7 @@
     color: #213555;
 }
 
-.match-vs {
+:where(.team-card) .match-vs {
     display: flex;
     flex-direction: column;
     gap: 0.2rem;
@@ -390,7 +395,7 @@
 }
 
 @media (max-width: 700px) {
-    .match-row {
+    :where(.team-card) .match-row {
         grid-template-columns: 1fr;
     }
 

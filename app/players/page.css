@@ -74,7 +74,7 @@
     border-color: #3E5879;
 }
 
-.player-link {
+:where(.players-list) .player-link {
     display: block;
     text-decoration: none;
     color: inherit;
@@ -84,7 +84,7 @@
     margin: 0 0 0.35rem 0;
 }
 
-.player-meta {
+.player-list-meta {
     margin: 0.15rem 0;
     color: #3E5879;
     font-size: 0.9rem;

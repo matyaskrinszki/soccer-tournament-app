@@ -189,9 +189,9 @@ export default function PlayersBrowsePage() {
                                     <div>
                                         <h3>{player.name || "Nincs név"}</h3>
                                         {player.team ? (
-                                            <p className="player-meta">Csapat: {player.team.name}</p>
+                                            <p className="player-list-meta">Csapat: {player.team.name}</p>
                                         ) : (
-                                            <p className="player-meta">Csapat: Nincs csapata</p>
+                                            <p className="player-list-meta">Csapat: Nincs csapata</p>
                                         )}
                                     </div>
                                 </Link>

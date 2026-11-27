@@ -1,11 +1,17 @@
+/* The top bar and the main header stick together as one block.
+   z-index: above anything on the pages (e.g. the tabella league dropdown, 100),
+   below the login modal (200) */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 150;
+}
+
 /* Top authentication bar */
 .top-bar {
     background: linear-gradient(90deg, #213555 0%, #3E5879 100%);
     border-bottom: none;
     padding: 0.25rem 0;
-    position: sticky;
-    top: 0;
-    z-index: 11;
 }
 
 .top-bar-container {
@@ -65,9 +71,6 @@
     background: linear-gradient(90deg, #ffffff 0%, #F5EFE7 100%);
     border-bottom: 1px solid #D8C4B6;
     padding: 0.9rem 0;
-    position: sticky;
-    top: 33px; /* Height of top bar */
-    z-index: 10;
     backdrop-filter: blur(10px);
 }
 

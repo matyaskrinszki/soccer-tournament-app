@@ -54,7 +54,7 @@ export default function Home() {
                     <div>
                         <p className="eyebrow">Futballbajnokság</p>
                         <h1>Eredmények, következő mérkőzések és tabella</h1>
-                        <p className="subhead">Gyors áttekintés a bajnokság állásáról és a legutóbbi mérkőzésekről.</p>
+                        <p className="hero-subhead">Gyors áttekintés a bajnokság állásáról és a legutóbbi mérkőzésekről.</p>
                     </div>
                 </section>
 
@@ -75,7 +75,7 @@ export default function Home() {
                                                 <div className="teams">{match.homeTeamName} - {match.awayTeamName}</div>
                                                 <div className="meta">{match.leagueName} · {formatDate(match.matchDate)}</div>
                                             </div>
-                                            <div className="score">{match.homeScore} - {match.awayScore}</div>
+                                            <div className="home-score">{match.homeScore} - {match.awayScore}</div>
                                         </Link>
                                     ))
                                 )}

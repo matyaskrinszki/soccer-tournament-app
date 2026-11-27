@@ -118,7 +118,7 @@
   overflow: hidden;
 }
 
-.match-row {
+:where(.schedule-day) .match-row {
   display: grid;
   grid-template-columns: 7.5rem 1fr auto;
   align-items: center;
@@ -127,7 +127,7 @@
   border-bottom: 1px solid #F5EFE7;
 }
 
-.match-row:last-child {
+:where(.schedule-day) .match-row:last-child {
   border-bottom: none;
 }
 
@@ -136,23 +136,23 @@
   font-variant-numeric: tabular-nums;
 }
 
-.match-teams {
+:where(.schedule-day) .match-teams {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
 }
 
-.match-teams a {
+:where(.schedule-day) .match-teams a {
   color: #213555;
   font-weight: 600;
   text-decoration: none;
 }
 
-.match-teams a:hover {
+:where(.schedule-day) .match-teams a:hover {
   text-decoration: underline;
 }
 
-.match-vs {
+:where(.schedule-day) .match-vs {
   color: #3E5879;
 }
 
@@ -163,7 +163,7 @@
 }
 
 @media (max-width: 640px) {
-  .match-row {
+  :where(.schedule-day) .match-row {
     grid-template-columns: 1fr;
     gap: 0.25rem;
   }

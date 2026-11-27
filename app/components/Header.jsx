@@ -53,7 +53,8 @@ export default function Header() {
     };
 
     return (
-        <>
+        // One sticky block, so the two bars can't drift apart while scrolling
+        <div className="site-header">
             <div className="top-bar">
                 <div className="top-bar-container">
                     <div className="top-bar-spacer" />
@@ -125,6 +126,6 @@ export default function Header() {
                     </nav>
                 </div>
             </header>
-        </>
+        </div>
     );
 }

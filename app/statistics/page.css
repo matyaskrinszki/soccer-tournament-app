@@ -67,7 +67,7 @@
     margin-bottom: 1rem;
 }
 
-.stat-box {
+:where(.stats-card) .stat-box {
     background: linear-gradient(135deg, #F5EFE7 0%, #E8DDD4 100%);
     border: 1px solid #D8C4B6;
     border-radius: 8px;
@@ -146,16 +146,16 @@
     font-weight: 600;
 }
 
-.player-link,
-.team-link {
+.stats-card .player-link,
+.stats-card .team-link {
     color: #3E5879;
     text-decoration: none;
     font-weight: 600;
     transition: color 150ms ease;
 }
 
-.player-link:hover,
-.team-link:hover {
+.stats-card .player-link:hover,
+.stats-card .team-link:hover {
     color: #213555;
     text-decoration: underline;
 }
@@ -209,7 +209,7 @@
     box-shadow: 0 4px 12px rgba(33, 53, 85, 0.08);
 }
 
-.match-teams {
+:where(.stats-card) .match-teams {
     display: flex;
     align-items: center;
     gap: 1rem;
@@ -223,7 +223,7 @@
     min-width: 150px;
 }
 
-.score {
+:where(.stats-card) .score {
     margin: 0;
     font-size: 1.25rem;
     font-weight: 700;
@@ -277,7 +277,7 @@
         align-items: flex-start;
     }
 
-    .match-teams {
+    :where(.stats-card) .match-teams {
         width: 100%;
         margin-bottom: 0.75rem;
     }
@@ -316,5 +316,22 @@
     .stats-table th,
     .stats-table td {
         padding: 0.4rem;
+    }
+
+    /* Two team names and the score don't fit side by side on a phone
+       (the page got wider than the screen), so they go one per line */
+    :where(.stats-card) .match-teams {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+    }
+
+    :where(.stats-card) .team-name {
+        min-width: 0;
+    }
+
+    :where(.stats-card) .score {
+        min-width: 0;
+        text-align: left;
     }
 }
